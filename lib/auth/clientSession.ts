@@ -6,6 +6,12 @@ const CACHE_DURATION = 5000;
 
 export async function getSessionClient(forceRefresh = false): Promise<SessionResponse> {
   const now = Date.now();
+
+  if (forceRefresh) {
+    sessionCache = null;
+    cacheTimestamp = null;
+  }
+
   if (!forceRefresh && sessionCache && cacheTimestamp && now - cacheTimestamp < CACHE_DURATION) {
     return sessionCache;
   }
@@ -18,19 +24,21 @@ export async function getSessionClient(forceRefresh = false): Promise<SessionRes
       cache: "no-store",
     });
 
-    if (!response.ok) {
-      sessionCache = { authenticated: false, session: null };
-      cacheTimestamp = now;
-      return sessionCache;
-    }
-
     const data = await response.json();
     console.log("client data", data);
-    sessionCache = data;
-    cacheTimestamp = now;
+
+    if (response.ok && data.authenticated) {
+      sessionCache = data;
+      cacheTimestamp = now;
+    } else {
+      sessionCache = null;
+      cacheTimestamp = null;
+    }
+
     return data;
   } catch (error) {
-    if (sessionCache) {
+    console.error("getSessionClient error:", error);
+    if (sessionCache && sessionCache.authenticated) {
       return sessionCache;
     }
     return { authenticated: false, session: null };

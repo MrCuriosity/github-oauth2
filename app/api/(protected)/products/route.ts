@@ -4,10 +4,6 @@ import { validateToken } from "@/lib/oauth/github";
 import { getMockProducts } from "@/lib/products/data";
 import type { Product } from "@/lib/products/types";
 
-/**
- * GET /api/products
- * 获取产品列表（需要认证）
- */
 export async function GET() {
   try {
     const session = await getSession();
@@ -16,7 +12,6 @@ export async function GET() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // 验证 token 是否仍然有效
     const isValid = await validateToken(session.accessToken);
 
     if (!isValid) {
@@ -28,10 +23,6 @@ export async function GET() {
     return NextResponse.json(products);
   } catch (error) {
     console.error("Error fetching products:", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
-

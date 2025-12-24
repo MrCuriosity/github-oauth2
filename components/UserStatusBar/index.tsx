@@ -5,7 +5,6 @@ import { useUserSession } from "@/hooks/useUserSession";
 
 export default function UserStatusBar() {
   const { session, authenticated, login, logout, loggingIn, loggingOut } = useUserSession();
-  console.log("useUserSession session", session);
 
   const isLoggedIn = authenticated && session;
 
