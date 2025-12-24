@@ -10,7 +10,8 @@ export async function GET() {
       authenticated: false,
       session: null,
     });
-  } // 验证 token 是否仍然有效
+  }
+
   const isValid = await validateToken(session.accessToken);
 
   if (!isValid) {

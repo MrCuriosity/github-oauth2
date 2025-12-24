@@ -1,8 +1,5 @@
 import type { Product } from "./types";
 
-/**
- * Mock 产品数据
- */
 export function getMockProducts(): Product[] {
   return [
     {
