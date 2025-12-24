@@ -4,8 +4,8 @@ import Image from "next/image";
 import { useUserSession } from "@/hooks/useUserSession";
 
 export default function UserStatusBar() {
-  const { session, authenticated, logout, loggingOut } = useUserSession();
-  console.log("session", session);
+  const { session, authenticated, login, logout, loggingIn, loggingOut } = useUserSession();
+  console.log("useUserSession session", session);
 
   const isLoggedIn = authenticated && session;
 
@@ -42,7 +42,18 @@ export default function UserStatusBar() {
             </div>
           </>
         ) : (
-          <div className="flex items-center gap-2">Not logged in</div>
+          <>
+            <div className="flex items-center gap-2">Not logged in</div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={login}
+                disabled={loggingIn}
+                className="px-4 h-[20px] text-[12px] hover:bg-blue-60 bg-blue-50 text-black cursor-pointer flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loggingIn ? "Redirecting..." : "Login"}
+              </button>
+            </div>
+          </>
         )}
       </div>
     </div>

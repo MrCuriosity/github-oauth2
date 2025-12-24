@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { usePathname } from "next/navigation";
 import { getSessionClient, clearSessionCache } from "../lib/auth/clientSession";
 import { logout as logoutAction, login as loginAction } from "../lib/auth/actions";
 import type { SessionResponse, Session } from "../lib/auth/types";
@@ -24,6 +25,7 @@ interface UseUserSessionReturn {
 
 export function useUserSession(options: UseUserSessionOptions = {}): UseUserSessionReturn {
   const { fetchOnMount = true } = options;
+  const pathname = usePathname();
 
   const [sessionData, setSessionData] = useState<SessionResponse>({
     authenticated: false,
@@ -54,6 +56,16 @@ export function useUserSession(options: UseUserSessionOptions = {}): UseUserSess
     }
   }, [fetchOnMount, fetchSession]);
 
+  // 监听路径变化，当路径变化时刷新 session
+  // 这有助于在页面切换时获取最新的 session（特别是从 / 跳转到 /products）
+  useEffect(() => {
+    if (pathname) {
+      // 路径变化时，清除缓存并强制刷新 session
+      clearSessionCache();
+      fetchSession(true);
+    }
+  }, [pathname, fetchSession]);
+
   const refresh = useCallback(async () => {
     setLoading(true);
     await fetchSession(true);
@@ -77,8 +89,8 @@ export function useUserSession(options: UseUserSessionOptions = {}): UseUserSess
 
   const handleLogin = useCallback(() => {
     if (loggingIn) return;
-
     setLoggingIn(true);
+    clearSessionCache();
     loginAction();
   }, [loggingIn]);
 
